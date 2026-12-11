@@ -56,6 +56,11 @@ class ShaftDailyReportController extends Controller
     public function update(Request $request, string $id)
     {
         $report = ShaftDailyReport::findOrFail($id);
+        if ($report->status === 'approved') {
+            return response()->json([
+                'message' => 'Approved reports are locked and can only be viewed.',
+            ], 422);
+        }
         $validated = $request->validate($this->rules());
         $validated['submitted_at'] = $validated['status'] !== 'draft'
             ? ($report->submitted_at ?? now()) : null;
