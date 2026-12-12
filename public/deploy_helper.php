@@ -43,12 +43,15 @@ foreach ($cacheFiles as $file) {
     }
 }
 
+echo "\n2. Running Artisan Commands:\n";
 echo "\n2. Running Artisan & Database Updates:\n";
 try {
     require __DIR__ . '/../vendor/autoload.php';
     $app = require_once __DIR__ . '/../bootstrap/app.php';
     $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 
+    $kernel->call('optimize:clear');
+    echo "  optimize:clear output:\n" . trim($kernel->output()) . "\n";
     // Direct SQL fallback to guarantee permissions & fuel_type columns exist
     try {
         $pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
@@ -75,11 +78,13 @@ try {
     $kernel->call('migrate', ['--force' => true]);
     echo "  migrate --force output:\n" . trim($kernel->output()) . "\n";
 
+    echo "\n=== SUCCESS: Backend is refreshed and ready! ===\n";
     $kernel->call('optimize:clear');
     echo "  optimize:clear output:\n" . trim($kernel->output()) . "\n";
 
     echo "\n=== SUCCESS: Backend is refreshed, migrations run, and permissions enabled! ===\n";
 } catch (\Throwable $e) {
     echo "  Artisan notice: " . $e->getMessage() . "\n";
+    echo "  (The cache files were still deleted above, so new routes will now load!)\n";
     echo "  (The cache files were still deleted above, so new routes and schema will now load!)\n";
 }

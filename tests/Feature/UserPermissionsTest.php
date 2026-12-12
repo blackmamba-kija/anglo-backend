@@ -20,7 +20,7 @@ class UserPermissionsTest extends TestCase
             'password' => 'password',
         ]);
 
-        $permissions = ['home', 'shaft_operations', 'shaft_daily_report'];
+        $permissions = ['home', 'shaft_operations', 'shaft_daily_report', 'reports_inventory', 'reports_shaft_daily', 'reports_shaft_fuel', 'reports_export'];
 
         $this->putJson('/api/users/u-permissions', ['permissions' => $permissions])
             ->assertOk()
